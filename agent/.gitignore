@@ -1,0 +1,7 @@
+.env
+scratch/*
+!scratch/README.md
+projects/*/repos/*
+!projects/*/repos/README.md
+.claude/settings.local.json
+.claude/worktrees/

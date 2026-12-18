@@ -1,4 +1,6 @@
-# The full layout 2026.12.18.1
+# The full layout 2026.12.18.2
+
+A ready-made copy of this layout, with a README.md in each folder, is `agent/` at the top of this repo.
 
 **Always** = every agent has it. **Optional** = only when there is something to put in it; an empty folder is clutter. **Auto** = Claude Code or a tool makes it.
 

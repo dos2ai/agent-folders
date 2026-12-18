@@ -1,9 +1,9 @@
 ---
-name: agent-folders
-description: Folder layout and session rules for Claude Code agents that each work on several projects: one home folder per agent with its core skills, CLAUDE.md and playbooks, one folder per project with its own CLAUDE.md, STATE.md and DECISIONS.md, product repos under projects/<name>/repos/, and a project session per piece of work so one project never loads into another. Use when setting up or reorganizing an agent's folder, deciding where a piece of knowledge goes, starting work on one project, or moving an agent's folder.
+name: reorg
+description: Folder layout and session rules for Claude Code agents that each work on several projects: one home folder per agent with its core skills, CLAUDE.md and playbooks, one folder per project with its own CLAUDE.md, STATE.md and DECISIONS.md, product repos under projects/<name>/repos/, and a project session per piece of work so one project never loads into another. Use when setting up a new agent from the template, reorganizing an agent's folder, deciding where a piece of knowledge goes, starting work on one project, or moving an agent's folder.
 ---
 
-# Agent folders 2026.12.18.1
+# reorg 2026.12.18.2
 
 One agent, one home folder, many projects, with the agent's craft shared and each project's knowledge kept out of the others. Every rule here comes from a test on a working team; `TEST-RESULTS.md` has them.
 
@@ -28,7 +28,7 @@ One agent, one home folder, many projects, with the agent's craft shared and eac
    ├─ DECISIONS.md            decisions in force, dated, with why
    └─ repos/<repo>/           the product, its own remote; project sessions start here
 ```
-Every option, the two shapes of project and the special cases: `layout.md`.
+**Start a new agent** by copying `agent/` at the top of this repo: every folder is there with a README.md that says what goes in it (README files never load into context). Every option, the two shapes of project and the special cases: `layout.md`.
 
 ## Where a piece of knowledge goes
 1. **True on a different project too?** The agent's: CLAUDE.md, a playbook or a core skill. Otherwise the project's.
