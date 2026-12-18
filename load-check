@@ -4,6 +4,7 @@ import json, os, shlex, shutil, subprocess, sys, tempfile
 VERSION = "load-check 2026.12.18.1"
 USAGE = """load-check: start one tiny Claude Code session in a folder and report which instruction
 files it loaded and why, its memory folder and its skills. Read-only: no tools, no saved session.
+Run it only on folders you trust: their project hooks run during the check.
 
   load-check FOLDER [--add-dir DIR] [--memory DIR] [--model MODEL]
   load-check --test"""

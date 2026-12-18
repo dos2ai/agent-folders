@@ -9,7 +9,7 @@
 ├─ rex/  vera/  biscuit/ ...
 ~/team/                       shared rules, the launcher, boards; one owner
 ```
-Group agents by name, not by team (`~/agents/biscuit/`, not `~/dev-team/ui-style/`): one folder per agent makes permission rules one line per agent.
+Group agents by name, not by team (`~/agents/biscuit/`, not `~/design-team/styles/`): one folder per agent makes permission rules one line per agent.
 
 ## Inside an agent
 ```

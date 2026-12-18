@@ -59,7 +59,7 @@ The agent's `.claude/settings.json` does not apply in a project session: put a p
 - **This isolates context, not file access.** `--add-dir` lets a project session read the agent's other projects. A hard wall needs deny rules or a sandbox.
 
 ## Check an agent
-`load-check FOLDER [--add-dir HOME] [--memory DIR]` starts one tiny read-only session and lists each instruction file it loaded and why, its memory folder and its skills. After any change:
+`load-check FOLDER [--add-dir HOME] [--memory DIR]` starts one tiny read-only session and lists each instruction file it loaded and why, its memory folder and its skills. Run it only on folders you trust: their project hooks run during the check. After any change:
 - `load-check <agent home>`: the agent's CLAUDE.md, no project file.
 - `load-check <project repo> --add-dir <agent home> --memory <agent memory>`: the agent's, that project's and the repo's CLAUDE.md, no other project's; the agent's skills are listed.
 
