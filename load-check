@@ -1,0 +1,139 @@
+#!/usr/bin/env -S python3 -I
+import json, os, shlex, shutil, subprocess, sys, tempfile
+
+VERSION = "load-check 2026.12.18.1"
+USAGE = """load-check: start one tiny Claude Code session in a folder and report which instruction
+files it loaded and why, its memory folder and its skills. Read-only: no tools, no saved session.
+
+  load-check FOLDER [--add-dir DIR] [--memory DIR] [--model MODEL]
+  load-check --test"""
+
+
+def run(folder, add_dir=None, memory=None, model="haiku", claude="claude"):
+    folder = os.path.abspath(folder)
+    if not os.path.isdir(folder):
+        raise SystemExit(f"no such folder: {folder}")
+    work = tempfile.mkdtemp(prefix="load-check-")
+    try:
+        log = os.path.join(work, "loads.jsonl")
+        hook = os.path.join(work, "hook.py")
+        with open(hook, "w") as f:
+            f.write("import sys\nopen(sys.argv[1], 'a').write(sys.stdin.read().strip() + '\\n')\n")
+        settings = {"hooks": {"InstructionsLoaded": [{"hooks": [{"type": "command",
+                    "command": " ".join(shlex.quote(x) for x in (sys.executable, "-I", hook, log))}]}]}}
+        if memory:
+            settings["autoMemoryDirectory"] = os.path.abspath(memory)
+        cfg = os.path.join(work, "settings.json")
+        with open(cfg, "w") as f:
+            json.dump(settings, f)
+        cmd = [claude, "-p", "Reply ok", "--model", model, "--setting-sources", "project,local",
+               "--settings", cfg, "--output-format", "stream-json", "--verbose",
+               "--no-session-persistence", "--tools", ""]
+        if add_dir:
+            cmd += ["--add-dir", os.path.abspath(add_dir)]
+        out = subprocess.run(cmd, cwd=folder, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+        init = {}
+        for line in out.stdout.splitlines():
+            try:
+                ev = json.loads(line)
+            except ValueError:
+                continue
+            if ev.get("type") == "system" and ev.get("subtype") == "init":
+                init = ev
+        loads = []
+        if os.path.exists(log):
+            for line in open(log):
+                try:
+                    ev = json.loads(line)
+                except ValueError:
+                    continue
+                loads.append((ev.get("load_reason", "?"), ev.get("file_path", "?")))
+        return {"folder": folder, "cwd": init.get("cwd"), "memory": (init.get("memory_paths") or {}).get("auto"),
+                "skills": init.get("skills") or [], "loads": loads, "ok": out.returncode == 0 and bool(init),
+                "stderr": out.stderr.strip()}
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def show(r):
+    print(f"folder:  {r['folder']}")
+    if r["cwd"] and r["cwd"] != r["folder"]:
+        print(f"cwd:     {r['cwd']}  (the real path)")
+    print(f"memory:  {r['memory']}")
+    print("loaded:")
+    for reason, path in r["loads"] or [("-", "nothing")]:
+        print(f"  {reason:<18} {path}")
+    print(f"skills:  {', '.join(r['skills']) or 'none'}")
+    if not r["ok"]:
+        print(f"session did not start cleanly: {r['stderr'][:400]}")
+
+
+FAKE = r'''#!/usr/bin/env python3
+import json, subprocess, sys, os
+a = sys.argv[1:]
+cfg = json.load(open(a[a.index("--settings") + 1]))
+hook = cfg["hooks"]["InstructionsLoaded"][0]["hooks"][0]["command"]
+for reason, p in (("session_start", os.path.join(os.getcwd(), "CLAUDE.md")), ("include", "/x/arch.md")):
+    subprocess.run(hook, shell=True, input=json.dumps({"load_reason": reason, "file_path": p}), text=True)
+mem = cfg.get("autoMemoryDirectory", "/default/memory")
+skills = ["extra"] if "--add-dir" in a else []
+print(json.dumps({"type": "system", "subtype": "init", "cwd": os.getcwd(), "memory_paths": {"auto": mem}, "skills": ["base"] + skills}))
+print(json.dumps({"type": "result", "result": "ok"}))
+'''
+
+
+def selftest():
+    t = tempfile.mkdtemp()
+    fails = 0
+    try:
+        fake = os.path.join(t, "claude")
+        with open(fake, "w") as f:
+            f.write(FAKE)
+        os.chmod(fake, 0o755)
+        home = os.path.realpath(t)
+        cases = [
+            ("reports each load with its reason", run(t, claude=fake), lambda r: ("session_start", os.path.join(home, "CLAUDE.md")) in r["loads"] and ("include", "/x/arch.md") in r["loads"]),
+            ("passes --memory as autoMemoryDirectory", run(t, memory="/m/mem", claude=fake), lambda r: r["memory"] == "/m/mem"),
+            ("passes --add-dir", run(t, add_dir=t, claude=fake), lambda r: "extra" in r["skills"]),
+        ]
+        for name, res, ok in cases:
+            good = ok(res)
+            print(("ok    " if good else "FAIL  ") + name)
+            fails += not good
+        try:
+            run(os.path.join(t, "missing"), claude=fake)
+            print("FAIL  refuses a missing folder"); fails += 1
+        except SystemExit:
+            print("ok    refuses a missing folder")
+    finally:
+        shutil.rmtree(t, ignore_errors=True)
+    print("all tests passed" if not fails else f"{fails} failed")
+    return 1 if fails else 0
+
+
+def main(argv):
+    if argv[:1] == ["--test"]:
+        return selftest()
+    if not argv or argv[0] in ("-h", "--help"):
+        print(USAGE)
+        return 2
+    opts = {"add_dir": None, "memory": None, "model": "haiku"}
+    folder, i = None, 0
+    while i < len(argv):
+        k = argv[i]
+        if k in ("--add-dir", "--memory", "--model") and i + 1 < len(argv):
+            opts[k[2:].replace("-", "_")] = argv[i + 1]
+            i += 2
+        else:
+            folder = k
+            i += 1
+    if not folder:
+        print(USAGE)
+        return 2
+    r = run(folder, **opts)
+    show(r)
+    return 0 if r["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
