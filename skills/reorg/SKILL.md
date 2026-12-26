@@ -3,7 +3,7 @@ name: reorg
 description: Folder layout and session rules for Claude Code agents that each work on several projects: one home folder per agent with its core skills, CLAUDE.md and playbooks, one folder per project with its own CLAUDE.md, STATE.md and DECISIONS.md, product repos under projects/<name>/repos/, and a project session per piece of work so one project never loads into another. Use when setting up a new agent from the template, reorganizing an agent's folder, deciding where a piece of knowledge goes, starting work on one project, or moving an agent's folder.
 ---
 
-# reorg 2026.12.18.2
+# reorg 2026.12.26.1
 
 One agent, one home folder, many projects, with the agent's craft shared and each project's knowledge kept out of the others. Every rule here comes from a test on a working team; `TEST-RESULTS.md` has them.
 
@@ -65,3 +65,5 @@ The agent's `.claude/settings.json` does not apply in a project session: put a p
 
 ## Reorganizing or moving a folder
 Steps to split an existing agent's folder into this layout, and what breaks when a folder moves (memory, trust, worktrees, sandbox rules, scripts that compare real paths): `moving.md`.
+
+Every reorg pass keeps its record in the agent's own `playbooks/ref/README-REORG-YYYY-MM-DD.md`: the plan as a table before anything moves, then what was done and what waits on whom.

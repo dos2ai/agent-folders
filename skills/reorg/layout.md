@@ -1,4 +1,4 @@
-# The full layout 2026.12.18.2
+# The full layout 2026.12.26.1
 
 A ready-made copy of this layout, with a README.md in each folder, is `agent/` at the top of this repo.
 
@@ -30,7 +30,8 @@ Group agents by name, not by team (`~/agents/biscuit/`, not `~/design-team/style
 │  ├─ settings.local.json    Auto. "Don't ask again" answers.
 │  └─ worktrees/             Auto. Gitignore it.
 ├─ playbooks/<kind>.md       Always. One per kind of work: launch-a-product.md, render-a-reel.md.
-│  └─ ref/<kind>/            Optional. Long detail behind a playbook.
+│  ├─ ref/<kind>/            Optional. Long detail behind a playbook.
+│  └─ ref/README-REORG-YYYY-MM-DD.md   One per reorg pass. The record: what moved, changed or was removed, and what waits on whom.
 ├─ ops/STATE.md              Always. The agent's own open work across projects.
 ├─ ops/WAITING-ON-HUMAN.md   Optional. Questions and approvals waiting for the human.
 ├─ references/               Optional. Data tools write; no instructions.

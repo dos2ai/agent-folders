@@ -1,4 +1,4 @@
-# Reorganizing and moving an agent's folder 2026.12.18.1
+# Reorganizing and moving an agent's folder 2026.12.26.1
 
 ## Part 1: split an existing folder into the layout
 Do it in place first. The inside gives nearly all the isolation; moving the folder comes last.
@@ -13,6 +13,7 @@ Do it in place first. The inside gives nearly all the isolation; moving the fold
    - `load-check` the home folder and each project.
    - A reviewer that did not do the work reads the diff against this file.
 7. **One commit.** Stage files by name. When another session has edits in the same file, stage only your lines.
+8. **Keep the record.** Every reorg pass, the first and each later one, writes `playbooks/ref/README-REORG-YYYY-MM-DD.md` in the agent's own folder: a table of each file, its target folder or the archive, and why; then what was done and what waits on whom. Write the plan there before anything moves, and update it as rows are done.
 
 ## Part 2: move a folder to a new path
 Close the agent's sessions first. Leave a link at the old path; it keeps most readers working. What a link does **not** cover:
