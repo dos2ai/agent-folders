@@ -12,6 +12,7 @@
 - **Playbooks** (`playbooks/`, read before that kind of work): <list them>.
 - **My open work across projects:** `ops/STATE.md`. Questions waiting on <human>: `ops/WAITING-ON-HUMAN.md`.
 - **Data tools write:** `references/`.
+- **Before you create, move or file anything:** follow the `agent-reorg` skill (`layout.md` in it lists every folder).
 
 ## Working on a project
 Start a project session for project work, not this home session. Change project = new session. Never `@`-import a project file from this file.
