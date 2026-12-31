@@ -2,6 +2,11 @@
 
 **A ready-made folder for a Claude Code agent that works on more than one project.** Copy it, fill in one page, and the agent has a home: who it is, how it works, and separate notes for each project, so one project never crowds into another.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/dos2ai/agent-folders/images/explorer-dark.png">
+  <img src="https://raw.githubusercontent.com/wiki/dos2ai/agent-folders/images/explorer-light.png" alt="The template open in a file explorer: ten folders such as playbooks, ops and projects, and six files, each with a line on what it holds" width="100%">
+</picture>
+
 Every folder has a README.md that says, in plain language, what goes in it. README files never load into Claude's context; only files named CLAUDE.md do.
 
 ## Start a new agent
